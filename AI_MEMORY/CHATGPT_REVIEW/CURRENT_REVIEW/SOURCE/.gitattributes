@@ -1,0 +1,3 @@
+# Immutable Phase 01 canonical source snapshots.
+# Preserve exact raw bytes on checkin and checkout regardless of core.autocrlf or OS.
+* -text

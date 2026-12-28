@@ -1,15 +1,13 @@
 # Changed Files & SHA-256 Copy Ledger (`AI_MEMORY/CHATGPT_REVIEW/`)
 
-## 1. `P01-CHATGPT-REVIEW-PACKAGE-02` Changes (`+17` Snapshots, `5` Updated Package Files)
+## 1. Authoritative Raw-Byte Integrity Ledger (`17` Immutable Source Snapshots)
 
 > [!IMPORTANT]
-> **Immutable Review Snapshot Policy:** The `17` files copied into `CURRENT_REVIEW/SOURCE/` are **immutable review snapshots** so [VERIFICATION_SCRIPT.ps1](VERIFICATION_SCRIPT.ps1) can verify [PHASE_01_AUDIT_BUNDLE.md](PHASE_01_AUDIT_BUNDLE.md) independently from a clean GitHub checkout. They are **not** a second editable governance source. Original repository governance files, `UI_IMG/` PNGs, and `main` remain untouched.
+> **Immutable Review Snapshot Policy:** The `17` files inside `CURRENT_REVIEW/SOURCE/` are **immutable review snapshots**, not a second editable governance source. Their raw bytes on disk (`UTF-8` without BOM, `LF`-only) are preserved across all Git checkouts by [SOURCE/.gitattributes](SOURCE/.gitattributes) (`* -text`). [VERIFICATION_SCRIPT.ps1](VERIFICATION_SCRIPT.ps1) validates the raw SHA-256 hashes of all `17` snapshots directly against this ledger table.
 
-### 1.1 Added Immutable Canonical Source Snapshots (`17` files under `CURRENT_REVIEW/SOURCE/`)
+### 1.1 Canonical Source Snapshot Ledger (`Original == Local Snapshot == Git Blob == Clean-Clone Bytes`)
 
-Every file below was copied byte-for-byte via `[System.IO.File]::Copy(..., $true)` from the original workspace source and verified by exact byte size and full 64-character SHA-256 hash:
-
-| # | Original Source Path (Relative to Repo Root) | Snapshot Destination Path (Inside Review Package) | Size (Bytes) | Full 64-Character SHA-256 (`Original == Snapshot`) | Match |
+| # | Original Source Path (Relative to Repo Root) | Snapshot Destination Path (Inside Review Package) | Size (Bytes) | Full 64-Character Raw SHA-256 | Match |
 |---:|---|---|---:|---|---|
 | 01 | `AI_MEMORY/MASTER.md` | `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/SOURCE/AI_MEMORY/MASTER.md` | `10768` | `42134d95063607b2ba7774f8bbc5de17f8955d6a7b1432274254d79a1068c9e0` | `True` |
 | 02 | `AI_MEMORY/GLOBAL_RULES.md` | `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/SOURCE/AI_MEMORY/GLOBAL_RULES.md` | `29628` | `f20ea532ec06f04f4d0a3f6b86a328290981f1a7a633d6424067a4418fd409a9` | `True` |
@@ -29,34 +27,23 @@ Every file below was copied byte-for-byte via `[System.IO.File]::Copy(..., $true
 | 16 | `AI_MEMORY/TEMPLATES/VERIFICATION_TEMPLATE.md` | `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/SOURCE/AI_MEMORY/TEMPLATES/VERIFICATION_TEMPLATE.md` | `4245` | `bc168a7abe815599a7311aabf6d6992acb93544f50b4f262891c3f89740a08d4` | `True` |
 | 17 | `UI_IMG/UI_REFERENCE_INDEX.md` | `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/SOURCE/UI_IMG/UI_REFERENCE_INDEX.md` | `7619` | `2cb9ce123e37e391ebe9d925dbfb6285a63364865228f858107086ee424dcf5a` | `True` |
 
-### 1.2 Modified Files in `P01-CHATGPT-REVIEW-PACKAGE-02` (`5` files)
+---
+
+## 2. Raw SHA-256 Integrity Correction Changes (`6` files touched; `31` total package files)
 
 | File Path | Action | Summary of Change |
 |---|---|---|
-| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/VERIFICATION_SCRIPT.ps1` | `MODIFIED` | Removed hard-coded `d:\learnhub`; derived `$currentReviewRoot`, `PHASE_01_AUDIT_BUNDLE.md`, and `SOURCE/` strictly from `$PSScriptRoot`; open files read-only; tracked `$unexpectedCount` cleanly; updated to `11,207` bytes (`SHA256=48a0dff229b4e6c9e685bf56248cb5a96923ccc56e78e8b33af04d3dfabc4c23`) |
-| `AI_MEMORY/CHATGPT_REVIEW/README.md` | `MODIFIED` | Documented `CURRENT_REVIEW/SOURCE/` immutable snapshots, portable verification command, `30`-file total count, and GitHub review branch workflow |
-| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/GIT_STATUS.md` | `MODIFIED` | Separated historical pre-push baseline (`0` commits) from current post-push state (`docs/p01-chatgpt-review-package`, commit `3f3438a3cdb07a1783d944c9bfd4722a87a821a7`), documented `main` non-modification, and recorded public commit metadata privacy status |
-| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/VERIFICATION_REPORT.md` | `MODIFIED` | Recorded `17/17` immutable snapshot ledger, portable verifier output, GitHub post-push sync status, and privacy findings |
-| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/CHANGED_FILES.md` | `MODIFIED` | This ledger updated for `P01-CHATGPT-REVIEW-PACKAGE-02` (`30` total package files) |
+| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/SOURCE/.gitattributes` | `CREATED` | Declared `* -text` for immutable source snapshots (`143` bytes, `SHA256=be895359904e8d982efe021b444dc996d2abf0d41a9c142ef6d6ef5569d79005`) so Git preserves exact raw bytes across checkouts |
+| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/VERIFICATION_SCRIPT.ps1` | `MODIFIED` | Upgraded to read snapshots as raw bytes, validate all `17` raw SHA-256 values against Section 1.1 above, report `RawByteEqual` separately from `NormTextEqual`, verify `SOURCE/.gitattributes`, and return non-zero on any failure (`17,609` bytes, `SHA256=9b62b5c63388e8578bd44868896baf44897872e1cbc17a558f817b353101e6bf`) |
+| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/VERIFICATION_REPORT.md` | `MODIFIED` | Documented root-cause investigation of `core.autocrlf=true` checkout mismatch on commit `0556d02`, added `.gitattributes` fix, separated Layer 1 raw-byte, Layer 2 normalized, and Layer 3 clean-clone verification |
+| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/CHANGED_FILES.md` | `MODIFIED` | Updated this ledger with exact `VERIFICATION_SCRIPT.ps1` and `SOURCE/.gitattributes` records (`31` total package files) |
+| `AI_MEMORY/CHATGPT_REVIEW/README.md` | `MODIFIED` | Updated navigation with `31`-file count, three-layer verification model, and `SOURCE/.gitattributes` policy |
+| `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/GIT_STATUS.md` | `MODIFIED` | Updated review-package file count from `30` to `31` and documented the `SOURCE/.gitattributes` policy addition alongside historical commit records |
 
 ---
 
-## 2. Initial Package Baseline (`P01-CHATGPT-REVIEW-PACKAGE-01`, Commit `3f3438a3cdb07a1783d944c9bfd4722a87a821a7`)
+## 3. Prior Published Baselines (Preserved Untouched)
 
-The initial commit published `13` files on branch `docs/p01-chatgpt-review-package`:
-- `6` verbatim copied files kept unchanged in `P01-CHATGPT-REVIEW-PACKAGE-02`:
-  - `CURRENT_REVIEW/PHASE_01_AUDIT_BUNDLE.md` (`198,110` bytes, `SHA256=bc8d93325fc7e27823ddd783a1fa8bc92d54a78305c5d1ba2a2cc066528c290f`)
-  - `CURRENT_REVIEW/UI_REFERENCE_INDEX.md` (`7,619` bytes, `SHA256=2cb9ce123e37e391ebe9d925dbfb6285a63364865228f858107086ee424dcf5a`)
-  - `CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-01.md` (`11,486` bytes, `SHA256=f25352e48e87e873e08c2e08ea2ffc516ca1086ebf05e2c2ec7ce4f879e204ca`)
-  - `CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-02.md` (`11,318` bytes, `SHA256=e9a105f4a746edb59dd010cf9d4f6e595c08414d5c37f3cfe33df94c9dbae223`)
-  - `CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-03.md` (`18,898` bytes, `SHA256=bfd1d51fca49ef4bc9889ba011d9f61a56ef36988419ffd3fe47b1fac7bfee1a`)
-  - `CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-04.md` (`54,167` bytes, `SHA256=e559df9cc3928d6b206706a3a9b0d26d0963d88e7bf81014ea1a9b6b79fe9f61`)
-- `1` package script updated in `P01-CHATGPT-REVIEW-PACKAGE-02`: `CURRENT_REVIEW/VERIFICATION_SCRIPT.ps1`
-- `1` unchanged template (`TEMPLATES/REVIEW_SUBMISSION_TEMPLATE.md`) + `1` archive placeholder (`HISTORY/P01/.gitkeep`)
-- `4` package docs updated in `P01-CHATGPT-REVIEW-PACKAGE-02`: `README.md`, `CURRENT_REVIEW/VERIFICATION_REPORT.md`, `CURRENT_REVIEW/GIT_STATUS.md`, `CURRENT_REVIEW/CHANGED_FILES.md`
-
----
-
-## 3. Pre-Existing Untracked Workspace Files Preserved Uncommitted (`64` files)
-
-All `64` original workspace files (`18` under `AI_MEMORY/`, `7` root `.md` bundle/VER files, and `39` under `UI_IMG/` including `UI_REFERENCE_INDEX.md` and `38` original PNGs) remain unmodified and untracked in the local workspace and were not merged into `main`.
+- **Commit `3f3438a3cdb07a1783d944c9bfd4722a87a821a7` (`P01-GITHUB-REVIEW-PUBLISH-01`):** Published `13` initial files (`PHASE_01_AUDIT_BUNDLE.md`, `UI_REFERENCE_INDEX.md`, `EVIDENCE/VER-P01-GIT-GOVERNANCE-01..04.md`, `VERIFICATION_SCRIPT.ps1`, `README.md`, `GIT_STATUS.md`, `CHANGED_FILES.md`, `VERIFICATION_REPORT.md`, `TEMPLATES/REVIEW_SUBMISSION_TEMPLATE.md`, `HISTORY/P01/.gitkeep`).
+- **Commit `0556d02d163fdfd903defe235c17c4737354f13e` (`P01-CHATGPT-REVIEW-PACKAGE-02`):** Added all `17` canonical snapshots under `CURRENT_REVIEW/SOURCE/` (`30` total files), made `VERIFICATION_SCRIPT.ps1` `$PSScriptRoot`-portable, and switched local commit author email to GitHub noreply. Note: checked-out snapshots under `0556d02` exhibited LF->CRLF conversion on Windows (`core.autocrlf=true`) until `SOURCE/.gitattributes` was added in this correction.
+- **Uncommitted Workspace Originals (`64` files):** Original `AI_MEMORY/` governance files (`18`), root bundle/verification docs (`7`), and `UI_IMG/` (`UI_REFERENCE_INDEX.md` + `38` original PNGs = `39`) remain untouched locally (`main` never created or modified).
