@@ -1,99 +1,32 @@
-# Git & GitHub Synchronization Status (`P01-CHATGPT-REVIEW-PACKAGE-01`)
+# Git & GitHub Publication Status (`AI_MEMORY/CHATGPT_REVIEW/`)
 
-> **Capture Scope:** Measured immediately after assembling `AI_MEMORY/CHATGPT_REVIEW/`. Packaging-only run — no `git add`, no `git commit`, no `git push`, no `git merge`, no branch switching.
+## 1. Current Post-Push GitHub Publication State (`Active`)
 
----
-
-## 1. Summary Snapshot
+> **Current State Notice:** This section reflects the live repository and GitHub remote state following `P01-GITHUB-REVIEW-PUBLISH-01` and the `P01-CHATGPT-REVIEW-PACKAGE-02` correction (do not confuse with the historical pre-push baseline in Section 3 below).
 
 | Property | Value |
 |---|---|
-| **Repository Path** | `d:\learnhub` |
-| **Current Branch** | `main` (unborn branch; 0 local commits) |
-| **Local `HEAD` Commit Count** | `0` commits |
-| **Configured Remote (`origin`)** | `https://github.com/Princekrcoder/learnhub.git` (`fetch`, `push`) |
-| **Remote Credential Exposure Check** | Clean HTTPS URL — zero embedded usernames, tokens, or secrets |
-| **Remote Sync State (`git ls-remote origin`)** | Connected to `origin` cleanly (`exit code 0`), `0` refs returned (empty remote repository) |
-| **Local vs. Remote Commit Difference** | Local `0` commits (untracked working tree) vs. Remote `0` commits / `0` refs |
-| **Is `AI_MEMORY/CHATGPT_REVIEW/` on Remote?** | **NO** — remote repository has `0` refs/commits |
-| **Are Latest Bundle & Governance Reports on Remote?** | **NO** — `PHASE_01_AUDIT_BUNDLE.md` and `VER-P01-GIT-GOVERNANCE-01.md`..`-04.md` exist only locally |
-| **Protected Branch Compliance** | Compliant — `0` direct commits made to `main`; `NEXT-01A` remains queued for `chore/maeos-foundation` pending ChatGPT authorization |
+| **GitHub Repository** | `Princekrcoder/learnhub` (`https://github.com/Princekrcoder/learnhub.git`) |
+| **Active Review Branch** | `docs/p01-chatgpt-review-package` |
+| **Published Commit (`P01-CHATGPT-REVIEW-PACKAGE-01`)** | `3f3438a3cdb07a1783d944c9bfd4722a87a821a7` (`docs(maeos): publish phase 01 review package`) |
+| **Files Published in Commit `3f3438a`** | `13` files (only `AI_MEMORY/CHATGPT_REVIEW/`) |
+| **Review-Package File Count After `P01-CHATGPT-REVIEW-PACKAGE-02`** | `30` files (`13` initial files + `17` canonical snapshots under `CURRENT_REVIEW/SOURCE/`) |
+| **Remote Verification (`3f3438a` Push)** | `git ls-remote origin` (`exit code 0`): `refs/heads/docs/p01-chatgpt-review-package` == `3f3438a3cdb07a1783d944c9bfd4722a87a821a7` (`HEAD` matches); GitHub REST API `/git/trees/3f3438a3cdb07a1783d944c9bfd4722a87a821a7?recursive=1` returned `GITHUB_API_BLOB_COUNT=13` |
+| **Remote Branch & Default-Branch (`HEAD`) Status** | `refs/heads/docs/p01-chatgpt-review-package` is the sole branch on `origin`. Because `origin` was empty prior to this push, GitHub automatically set remote `HEAD` to `docs/p01-chatgpt-review-package` (`3f3438a3cdb07a1783d944c9bfd4722a87a821a7`). |
+| **`main` Branch Confirmation** | **`main` has NOT been created or modified** locally or on `origin` (`git rev-parse --verify main` exits `128`; `refs/heads/main` does not exist). Protected `main` policy and `NEXT-01A` queue (`chore/maeos-foundation`) remain intact. |
 
 ---
 
-## 2. Local Git Command Evidence (Pre-Package Baseline)
+## 2. Public Git Metadata Privacy Findings & Configuration
 
-Recorded prior to creating `AI_MEMORY/CHATGPT_REVIEW/`:
-
-```text
-git branch --show-current
-main
-
-git remote -v
-origin  https://github.com/Princekrcoder/learnhub.git (fetch)
-origin  https://github.com/Princekrcoder/learnhub.git (push)
-
-git log --oneline -5
-fatal: your current branch 'main' does not have any commits yet
-(exit code 128)
-
-git ls-files --others --exclude-standard
-COUNT=64
-```
+- **Existing Public Commit Metadata Exposure:** Commit `3f3438a3cdb07a1783d944c9bfd4722a87a821a7` on GitHub exposes a personal email domain in its public `Author:` / `Commit:` metadata headers (the private address itself is intentionally **omitted** from all reports).
+- **Non-Rewrite Policy Compliance:** Commit `3f3438a3cdb07a1783d944c9bfd4722a87a821a7` is **preserved intact** without `git commit --amend`, history rewrite, or `git push --force`.
+- **Noreply Email Configuration for Subsequent Commits:** Local repository config (`git config --local user.email`) is configured to GitHub's official ID-based noreply address `190056997+Princekrcoder@users.noreply.github.com` (derived from public GitHub user ID `190056997` for `Princekrcoder`) for `P01-CHATGPT-REVIEW-PACKAGE-02` and subsequent local commits.
+- **Repository Visibility / Permissions:** Unchanged (`0` repository settings modified).
 
 ---
 
-## 3. GitHub Remote Query Evidence
+## 3. Historical Baseline (Pre-Push Baseline Only — Superseded)
 
-### 3.1 Sandboxed Environment Check
-Inside the offline sandbox, `git ls-remote origin` failed as expected due to network isolation:
-```text
-fatal: unable to access 'https://github.com/Princekrcoder/learnhub.git/': Could not resolve host: github.com
-(exit code 128)
-```
-
-### 3.2 Unsandboxed Read-Only Query (`BypassSandbox: true`, `task-619`)
-Executed read-only `git ls-remote origin`:
-```text
-Duration: 22s
-Command exited with code 0.
-No output from the command.
-```
-
-**Interpretation:** `git ls-remote origin` exited cleanly with status `0` and zero output lines, confirming that `https://github.com/Princekrcoder/learnhub.git` is reachable and currently empty (`0` branches, `0` tags, `0` commits). Because no remote refs exist, none of the local Phase 01 files (`AI_MEMORY/`, `AI_MEMORY/CHATGPT_REVIEW/`, `PHASE_01_AUDIT_BUNDLE.md`, `VER-P01-*.md`, or `UI_IMG/`) exist on GitHub yet.
-
----
-
-## 4. Post-Package Local Working Tree Verification
-
-Captured after writing all `13` files under `AI_MEMORY/CHATGPT_REVIEW/`:
-
-```text
-git branch --show-current
-main
-
-git log --oneline -5
-fatal: your current branch 'main' does not have any commits yet
-GIT_LOG_EXIT=128
-
-DIFF_STAT_LEN=0
-CACHED_STAT_LEN=0
-UNTRACKED_COUNT=77
-PACKAGE_FILE_COUNT=13
-```
-
-- **Working-Tree Breakdown:** `64` pre-package untracked files (preserved unmodified) + `13` new files inside `AI_MEMORY/CHATGPT_REVIEW/` = `77` untracked files total (`0` tracked, `0` staged, `0` commits).
-- **Files in Package (`13`):**
-  - `AI_MEMORY/CHATGPT_REVIEW/README.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/TEMPLATES/REVIEW_SUBMISSION_TEMPLATE.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/HISTORY/P01/.gitkeep`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/VERIFICATION_REPORT.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/PHASE_01_AUDIT_BUNDLE.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/UI_REFERENCE_INDEX.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/GIT_STATUS.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/CHANGED_FILES.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/VERIFICATION_SCRIPT.ps1`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-01.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-02.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-03.md`
-  - `AI_MEMORY/CHATGPT_REVIEW/CURRENT_REVIEW/EVIDENCE/VER-P01-GIT-GOVERNANCE-04.md`
+> [!NOTE]
+> **Historical Record Only:** Prior to `P01-GITHUB-REVIEW-PUBLISH-01`, local branch `main` was unborn (`0` commits, `git log --oneline -5` exited `128`) and `git ls-remote origin` returned `0` refs because nothing had been committed or pushed yet. That zero-commit state is preserved solely as historical pre-push audit context and is superseded by Section 1 above.

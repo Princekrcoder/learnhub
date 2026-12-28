@@ -1,22 +1,48 @@
 $ErrorActionPreference = 'Stop'
 
-$repoRoot   = 'd:\learnhub'
-$bundlePath = Join-Path $repoRoot 'PHASE_01_AUDIT_BUNDLE.md'
-$masterPath = Join-Path $repoRoot 'AI_MEMORY\MASTER.md'
+# Portable MAEOS Phase 01 17-Document Audit Bundle Verifier
+# Reads strictly from $PSScriptRoot (CURRENT_REVIEW/) and $PSScriptRoot\SOURCE\
+# Performs read-only verification; does not modify source snapshots or audit bundle.
 
+$currentReviewRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+$sourceRoot        = Join-Path $currentReviewRoot 'SOURCE'
+$bundlePath        = Join-Path $currentReviewRoot 'PHASE_01_AUDIT_BUNDLE.md'
+$masterPath        = Join-Path $sourceRoot 'AI_MEMORY\MASTER.md'
+
+if (-not (Test-Path -LiteralPath $currentReviewRoot -PathType Container)) {
+  Write-Error "FATAL: CURRENT_REVIEW directory not found at $currentReviewRoot"
+  exit 2
+}
+if (-not (Test-Path -LiteralPath $sourceRoot -PathType Container)) {
+  Write-Error "FATAL: Canonical SOURCE snapshot directory not found at $sourceRoot"
+  exit 2
+}
 if (-not (Test-Path -LiteralPath $bundlePath -PathType Leaf)) {
   Write-Error "FATAL: Consolidated audit bundle not found at $bundlePath"
   exit 2
 }
 if (-not (Test-Path -LiteralPath $masterPath -PathType Leaf)) {
-  Write-Error "FATAL: MASTER.md not found at $masterPath"
+  Write-Error "FATAL: Canonical snapshot MASTER.md not found at $masterPath"
   exit 2
 }
 
-$utf8      = [System.Text.UTF8Encoding]::new($false)
-$sha256    = [System.Security.Cryptography.SHA256]::Create()
-$bundleRaw = [System.IO.File]::ReadAllText($bundlePath, $utf8)
-$masterRaw = [System.IO.File]::ReadAllText($masterPath, $utf8)
+$utf8   = [System.Text.UTF8Encoding]::new($false)
+$sha256 = [System.Security.Cryptography.SHA256]::Create()
+
+function Read-Utf8ReadOnly {
+  param([Parameter(Mandatory)][string]$FilePath)
+  $fs = [System.IO.File]::Open($FilePath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
+  try {
+    $sr = [System.IO.StreamReader]::new($fs, $utf8, $true)
+    try {
+      return $sr.ReadToEnd()
+    } finally {
+      $sr.Dispose()
+    }
+  } finally {
+    $fs.Dispose()
+  }
+}
 
 function Get-FullSha256Hex {
   param([Parameter(Mandatory)][string]$Text)
@@ -97,6 +123,9 @@ function Parse-Section4EmbeddedBlocks {
   return $blocks
 }
 
+$bundleRaw = Read-Utf8ReadOnly -FilePath $bundlePath
+$masterRaw = Read-Utf8ReadOnly -FilePath $masterPath
+
 $expectedDocs = @(
   @{ Num = 1;  Rel = 'AI_MEMORY/MASTER.md'; ExpRev = 10 },
   @{ Num = 2;  Rel = 'AI_MEMORY/GLOBAL_RULES.md'; ExpRev = 9 },
@@ -119,23 +148,30 @@ $expectedDocs = @(
 
 $extractedBlocks = Parse-Section4EmbeddedBlocks -BundleContent $bundleRaw
 $pathCounts      = @{}
+$numCounts       = @{}
 foreach ($b in $extractedBlocks) {
   if (-not $pathCounts.ContainsKey($b.Path)) { $pathCounts[$b.Path] = 0 }
   $pathCounts[$b.Path]++
+  if (-not $numCounts.ContainsKey($b.Num)) { $numCounts[$b.Num] = 0 }
+  $numCounts[$b.Num]++
 }
 
-$expectedPathSet = @($expectedDocs | ForEach-Object { $_.Rel })
+$expectedPathSet  = @($expectedDocs | ForEach-Object { $_.Rel })
 $unexpectedBlocks = @($extractedBlocks | Where-Object { $_.Path -notin $expectedPathSet })
 
 $missingCount    = 0
 $duplicateCount  = 0
+$unexpectedCount = 0
 $staleRevCount   = 0
 $mismatchCount   = 0
 $passCount       = 0
 $failCount       = 0
 
-Write-Output "=== COMPLETE 17-DOCUMENT BUNDLE INTEGRITY VERIFICATION ==="
+Write-Output "=== PORTABLE 17-DOCUMENT BUNDLE INTEGRITY VERIFICATION ==="
+Write-Output ("ScriptDir          : {0}" -f $currentReviewRoot)
+Write-Output ("SourceSnapshotRoot : {0} (immutable review snapshots)" -f $sourceRoot)
 Write-Output ("BundlePath         : {0}" -f $bundlePath)
+Write-Output ("MasterSnapshotPath : {0}" -f $masterPath)
 Write-Output ("FenceBoundaryRule  : Opening ^~~~~~~markdown$ .. Closing ^~~~~~~$ with single final EOL removed at fence boundary")
 Write-Output ("EmbeddedBlockCount : {0} (Unique Paths: {1}, Unexpected Blocks: {2})" -f $extractedBlocks.Count, $pathCounts.Keys.Count, $unexpectedBlocks.Count)
 Write-Output ""
@@ -143,15 +179,15 @@ Write-Output ""
 if ($unexpectedBlocks.Count -gt 0) {
   foreach ($ub in $unexpectedBlocks) {
     Write-Output ("[FAIL] Unexpected embedded block: #{0} {1}" -f $ub.Num, $ub.Path)
-    $duplicateCount++
+    $unexpectedCount++
     $failCount++
   }
 }
 
 foreach ($doc in $expectedDocs) {
-  $diskPath = Join-Path $repoRoot ($doc.Rel.Replace('/', '\'))
+  $diskPath = Join-Path $sourceRoot ($doc.Rel.Replace('/', '\'))
   if (-not (Test-Path -LiteralPath $diskPath -PathType Leaf)) {
-    Write-Output ("[FAIL] #{0:D2} {1} | Missing source file on disk" -f $doc.Num, $doc.Rel)
+    Write-Output ("[FAIL] #{0:D2} {1} | Missing immutable snapshot source file at {2}" -f $doc.Num, $doc.Rel, $diskPath)
     $missingCount++
     $failCount++
     continue
@@ -178,8 +214,14 @@ foreach ($doc in $expectedDocs) {
     $failCount++
     continue
   }
+  if ($numCounts[$block.Num] -gt 1) {
+    Write-Output ("[FAIL] #{0:D2} {1} | Duplicate heading number #{2} ({3} occurrences)" -f $doc.Num, $doc.Rel, $block.Num, $numCounts[$block.Num])
+    $duplicateCount++
+    $failCount++
+    continue
+  }
 
-  $diskRaw        = [System.IO.File]::ReadAllText($diskPath, $utf8)
+  $diskRaw        = Read-Utf8ReadOnly -FilePath $diskPath
   $trailingKind   = ''
   $diskNoFinalEol = Strip-SingleFinalNewline -Text $diskRaw -TrailingKind ([ref]$trailingKind)
   $diskCanon      = $diskNoFinalEol.Replace("`r`n", "`n")
@@ -190,7 +232,6 @@ foreach ($doc in $expectedDocs) {
   $bundleCanonSha256  = Get-FullSha256Hex -Text $bundleCanon
 
   $contentExact = [string]::Equals($diskCanon, $bundleCanon, [System.StringComparison]::Ordinal)
-  $rawBodyExact = [string]::Equals($diskNoFinalEol, $block.Content, [System.StringComparison]::Ordinal)
 
   $diskRevM   = [regex]::Match($diskCanon,   '(?m)^>\s*\*\*Revision\*\*:\s*`(\d+)`')
   $bundleRevM = [regex]::Match($bundleCanon, '(?m)^>\s*\*\*Revision\*\*:\s*`(\d+)`')
@@ -208,24 +249,24 @@ foreach ($doc in $expectedDocs) {
   if ($docPass) {
     $passCount++
     Write-Output ("[PASS] #{0:D2} {1}" -f $doc.Num, $doc.Rel)
-    Write-Output ("       Rev: Disk={0} Bundle={1} MASTER={2} Expected={3} | TrailingEOL={4} | RawBodyExact={5} | CanonExact={6}" -f $diskRev, $bundleRev, $masterRev, $doc.ExpRev, $trailingKind, $rawBodyExact, $contentExact)
-    Write-Output ("       DiskFileSHA256   : {0}" -f $diskFullRawSha256)
-    Write-Output ("       DiskCanonSHA256  : {0}" -f $diskCanonSha256)
-    Write-Output ("       BundleCanonSHA256: {0}" -f $bundleCanonSha256)
+    Write-Output ("       Rev: Snapshot={0} Bundle={1} SnapshotMASTER={2} Expected={3} | TrailingEOL={4} | CanonExact={5}" -f $diskRev, $bundleRev, $masterRev, $doc.ExpRev, $trailingKind, $contentExact)
+    Write-Output ("       SnapshotFileSHA256 : {0}" -f $diskFullRawSha256)
+    Write-Output ("       SnapshotCanonSHA256: {0}" -f $diskCanonSha256)
+    Write-Output ("       BundleCanonSHA256  : {0}" -f $bundleCanonSha256)
   } else {
     $failCount++
     Write-Output ("[FAIL] #{0:D2} {1}" -f $doc.Num, $doc.Rel)
-    Write-Output ("       RevMatch={0} (Disk={1} Bundle={2} MASTER={3} Expected={4}) | CanonExact={5}" -f $revMatch, $diskRev, $bundleRev, $masterRev, $doc.ExpRev, $contentExact)
-    Write-Output ("       DiskFileSHA256   : {0}" -f $diskFullRawSha256)
-    Write-Output ("       DiskCanonSHA256  : {0}" -f $diskCanonSha256)
-    Write-Output ("       BundleCanonSHA256: {0}" -f $bundleCanonSha256)
+    Write-Output ("       RevMatch={0} (Snapshot={1} Bundle={2} SnapshotMASTER={3} Expected={4}) | CanonExact={5}" -f $revMatch, $diskRev, $bundleRev, $masterRev, $doc.ExpRev, $contentExact)
+    Write-Output ("       SnapshotFileSHA256 : {0}" -f $diskFullRawSha256)
+    Write-Output ("       SnapshotCanonSHA256: {0}" -f $diskCanonSha256)
+    Write-Output ("       BundleCanonSHA256  : {0}" -f $bundleCanonSha256)
   }
 }
 
 Write-Output ""
-Write-Output ("Summary: Pass={0} | Fail={1} | Missing={2} | Duplicates={3} | StaleRevisions={4} | ContentMismatches={5}" -f $passCount, $failCount, $missingCount, $duplicateCount, $staleRevCount, $mismatchCount)
+Write-Output ("Summary: Pass={0} | Fail={1} | Missing={2} | Duplicates={3} | Unexpected={4} | StaleRevisions={5} | ContentMismatches={6}" -f $passCount, $failCount, $missingCount, $duplicateCount, $unexpectedCount, $staleRevCount, $mismatchCount)
 
-if ($passCount -eq 17 -and $failCount -eq 0 -and $missingCount -eq 0 -and $duplicateCount -eq 0 -and $staleRevCount -eq 0 -and $mismatchCount -eq 0 -and $extractedBlocks.Count -eq 17) {
+if ($passCount -eq 17 -and $failCount -eq 0 -and $missingCount -eq 0 -and $duplicateCount -eq 0 -and $unexpectedCount -eq 0 -and $staleRevCount -eq 0 -and $mismatchCount -eq 0 -and $extractedBlocks.Count -eq 17) {
   Write-Output "17/17 EXACT MATCH"
   exit 0
 } else {
